@@ -12,7 +12,7 @@ using System.Text.RegularExpressions;
 
 namespace MFAAvalonia.Extensions.MaaFW.Custom;
 
-/// <summary>扫描新习合列表前六个位置，选择锁刀或乱舞等级低于7级的刀剑。</summary>
+/// <summary>扫描新习合列表前六个位置，选择锁刀或乱舞等级低于7级的刀剑；开启 skip_unlocked 时只选择锁刀。</summary>
 public sealed class NewMixTargetSelectionAction : IMaaCustomAction
 {
     private static readonly int[][] MarkerRois =
@@ -65,7 +65,9 @@ public sealed class NewMixTargetSelectionAction : IMaaCustomAction
         try
         {
             ActionParamHelper.ThrowIfStopping(context);
-            var slots = ReadSlotsUntilConfirmed(context);
+            var parameters = ActionParamHelper.Parse(args.ActionParam);
+            var skipUnlocked = (bool?)parameters["skip_unlocked"] == true;
+            var slots = ReadSlotsUntilConfirmed(context, skipUnlocked);
             var plan = NewMixTargetSelectionDecision.Decide(slots);
             NewMixTargetSelectionState.Current = plan;
 
@@ -97,7 +99,7 @@ public sealed class NewMixTargetSelectionAction : IMaaCustomAction
         }
     }
 
-    private static List<NewMixTargetSlot> ReadSlotsUntilConfirmed<T>(T context) where T : IMaaContext
+    private static List<NewMixTargetSlot> ReadSlotsUntilConfirmed<T>(T context, bool skipUnlocked) where T : IMaaContext
     {
         var timer = Stopwatch.StartNew();
         while (true)
@@ -105,7 +107,7 @@ public sealed class NewMixTargetSelectionAction : IMaaCustomAction
             ActionParamHelper.ThrowIfStopping(context);
             try
             {
-                var slots = ReadSlots(context, timer);
+                var slots = ReadSlots(context, timer, skipUnlocked);
                 if (timer.ElapsedMilliseconds >= ScanTimeoutMs)
                     throw new TimeoutException("习合目标扫描超过 20 秒");
                 return slots;
@@ -122,7 +124,7 @@ public sealed class NewMixTargetSelectionAction : IMaaCustomAction
         }
     }
 
-    private static List<NewMixTargetSlot> ReadSlots<T>(T context, Stopwatch timer) where T : IMaaContext
+    private static List<NewMixTargetSlot> ReadSlots<T>(T context, Stopwatch timer, bool skipUnlocked) where T : IMaaContext
     {
         var slots = new List<NewMixTargetSlot>(MarkerRois.Length);
         using var image = context.GetImage();
@@ -142,7 +144,8 @@ public sealed class NewMixTargetSelectionAction : IMaaCustomAction
 
             var hasSword = isLocked || isUnlocked;
             int? level = null;
-            if (isUnlocked)
+            // 跳过未上锁刀剑时不读取乱舞等级；等级为空的未上锁位会被决策逻辑跳过，只会选中锁刀。
+            if (isUnlocked && !skipUnlocked)
             {
                 level = TryReadLevel(context, LevelRois[index], timer);
                 if (!level.HasValue)
@@ -150,7 +153,8 @@ public sealed class NewMixTargetSelectionAction : IMaaCustomAction
             }
 
             slots.Add(new(hasSword, isLocked, level));
-            LoggerHelper.Info($"[新习合] 第 {index + 1} 位：有刀={hasSword}，上锁={isLocked}，乱舞={level?.ToString() ?? "未识别"}");
+            var levelText = isUnlocked && skipUnlocked ? "跳过未上锁" : level?.ToString() ?? "未识别";
+            LoggerHelper.Info($"[新习合] 第 {index + 1} 位：有刀={hasSword}，上锁={isLocked}，乱舞={levelText}");
         }
 
         return slots;

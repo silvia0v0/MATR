@@ -358,6 +358,11 @@
         "expected": "目录"
       }
     },
+    "action": {
+      "type": "Custom",
+      "custom_action": "FlowerBrushPendingAction",
+      "custom_action_param": {"op": "clear"}
+    },
     "next": ["[Anchor]GrindDone"]
   },
   "TF_RestartGame": {

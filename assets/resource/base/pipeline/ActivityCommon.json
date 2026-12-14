@@ -29,7 +29,7 @@
       "time": 200,
       "target": [301, 169, 115, 50]
     },
-    "next": ["AC_FatigueCheck", "[Anchor]ActivitySortie"],
+    "next": ["AC_ResumeInterruptedFlowerBrush", "AC_FatigueCheck", "[Anchor]ActivitySortie"],
     "on_error": ["[Anchor]Hub"]
   },
   "AC_FatigueCheck": {
@@ -44,7 +44,33 @@
         }
       }
     },
-    "next": ["AC_CompleteCurrentTaskAfterFatigue", "TF_EnterFromTeamSelect"],
+    "next": ["AC_CompleteCurrentTaskAfterFatigue", "AC_MarkFlowerBrushPending"],
+    "on_error": ["[Anchor]Hub"]
+  },
+  "AC_ResumeInterruptedFlowerBrush": {
+    "desc": "本地改动：上次活动刷花被中断（队伍可能只剩队长）时，先继续刷花，刷完后用部队记录恢复队伍",
+    "enabled": false,
+    "recognition": {
+      "type": "Custom",
+      "param": {"custom_recognition": "FlowerBrushPendingRecognition"}
+    },
+    "next": ["TF_EnterFromTeamSelect"],
+    "on_error": ["[Anchor]Hub"],
+    "focus": {
+      "Node.Recognition.Succeeded": {
+        "content": "special:[刷花恢复] 上次刷花被中断，继续刷花并用部队记录恢复队伍",
+        "display": "log"
+      }
+    }
+  },
+  "AC_MarkFlowerBrushPending": {
+    "desc": "本地改动：进入刷花前记录标记，用部队记录恢复后由 TF_VerifyMenuOpened 清除",
+    "action": {
+      "type": "Custom",
+      "custom_action": "FlowerBrushPendingAction",
+      "custom_action_param": {"op": "set"}
+    },
+    "next": ["TF_EnterFromTeamSelect"],
     "on_error": ["[Anchor]Hub"]
   },
   "AC_CompleteCurrentTaskAfterFatigue": {

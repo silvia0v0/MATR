@@ -716,6 +716,7 @@
       "repeatable": false,
       "repeat_count": 0,
       "option": [
+        "NM_SkipUnlocked",
         "NM_NoFilter",
         "NM_ShortSword",
         "NM_Wakizashi",
@@ -726,7 +727,7 @@
         "NM_Naginata"
       ],
       "label": "习合搓糖",
-      "description": "自动习合操作。请提前勾选“隐藏无法习合的刀剑”，并先自行处理要保留的刀剑！仅按搓糖规则处理：未上锁刀剑达到乱舞等级7级后跳过，上锁刀剑不受等级限制。前6把可见未上锁刀剑均达到乱舞等级7级时任务自动停止。邮箱为空时任务自动停止。但是当选择不筛选，且邮箱内存在无法收取的物品（如刀装位已满时的刀装）时，会陷入循环，需手动停止任务。",
+      "description": "自动习合操作。请提前勾选“隐藏无法习合的刀剑”，并先自行处理要保留的刀剑！仅按搓糖规则处理：未上锁刀剑达到乱舞等级7级后跳过，上锁刀剑不受等级限制；开启「只习合上锁刀剑」时跳过所有未上锁刀剑。前6把可见未上锁刀剑均达到乱舞等级7级时任务自动停止。邮箱为空时任务自动停止。但是当选择不筛选，且邮箱内存在无法收取的物品（如刀装位已满时的刀装）时，会陷入循环，需手动停止任务。",
       "group": ["常规"]
     },
     {
@@ -4398,7 +4399,8 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_ResumeInterruptedFlowerBrush": {"enabled": true}
           }
         },
         {
@@ -6524,7 +6526,8 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_ResumeInterruptedFlowerBrush": {"enabled": true}
           }
         }
       ],
@@ -8694,6 +8697,25 @@
           "pipeline_override": {
             "NM_FilterSword7": {"enabled": true},
             "NM_FilterSword7ForMail": {"enabled": true}
+          }
+        }
+      ],
+      "default_case": []
+    },
+    "NM_SkipUnlocked": {
+      "name": "NM_SkipUnlocked",
+      "type": "checkbox",
+      "label": "只习合上锁刀剑",
+      "description": "开启后只从列表前6个可见位置中选择已上锁的刀剑进行习合，未上锁刀剑一律跳过，不再按乱舞等级7级规则处理；前6个可见位置中没有上锁刀剑时任务结束。只影响选择哪把刀剑进行习合，素材选择规则不变。",
+      "cases": [
+        {
+          "name": "",
+          "pipeline_override": {
+            "NM_SelectMixTarget": {
+              "action": {
+                "custom_action_param": {"skip_unlocked": true}
+              }
+            }
           }
         }
       ],
@@ -11258,7 +11280,8 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_ResumeInterruptedFlowerBrush": {"enabled": true}
           }
         },
         {
@@ -11288,7 +11311,8 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_ResumeInterruptedFlowerBrush": {"enabled": true}
           }
         },
         {
@@ -11318,7 +11342,8 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_ResumeInterruptedFlowerBrush": {"enabled": true}
           }
         },
         {
@@ -11691,7 +11716,8 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_ResumeInterruptedFlowerBrush": {"enabled": true}
           }
         },
         {
@@ -12408,7 +12434,8 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_ResumeInterruptedFlowerBrush": {"enabled": true}
           }
         },
         {
@@ -14578,7 +14605,8 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_ResumeInterruptedFlowerBrush": {"enabled": true}
           }
         },
         {
